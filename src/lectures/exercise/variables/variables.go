@@ -22,6 +22,24 @@
 
 package main
 
-func main() {
-}
+import "fmt"
 
+func main() {
+	var favoriteColor = "Green"
+	fmt.Println("favoriteColor=", favoriteColor)
+
+	birthYear, age := 1990, 36
+	fmt.Println("birthYear=", birthYear, "age=", age)
+
+	var (
+		firstInitial = "J"
+		lastInitial  = "D"
+	)
+	fmt.Println("myInitials", firstInitial, ".", lastInitial)
+
+	var ageInDays int
+	ageInDays = 365 * age
+
+	fmt.Println("age in days=", ageInDays)
+
+}

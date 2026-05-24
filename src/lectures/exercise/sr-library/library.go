@@ -19,7 +19,142 @@
 
 package main
 
-func main() {
+import (
+	"fmt"
+	"time"
+)
 
+type Title string // book title
+type Name string  // library member Name
+
+type LendAudit struct {
+	checkout time.Time
+	checkIn  time.Time
 }
 
+type Member struct {
+	name  Name
+	books map[Title]LendAudit
+}
+
+type BookEntry struct {
+	total  int // total books owned by library
+	lended int // total books lended out
+}
+
+type Library struct {
+	members map[Name]Member
+	books   map[Title]BookEntry
+}
+
+func printMemberAudit(member *Member) {
+	for title, audit := range member.books {
+		var returnTime string
+		if audit.checkIn.IsZero() {
+			returnTime = "[not returned yet]"
+		} else {
+			returnTime = audit.checkIn.String()
+		}
+		fmt.Println(member.name, ":", title, ":", audit.checkout.String(), "through", returnTime)
+	}
+}
+
+func printMembersAudit(library *Library) {
+	for _, member := range library.members {
+		printMemberAudit(&member)
+	}
+}
+
+func printLibraryBooks(library *Library) {
+	fmt.Println()
+	for title, book := range library.books {
+		fmt.Println(title, "/ total:", book.total, "/ lended", book.lended)
+	}
+	fmt.Println()
+}
+
+func checkoutBook(library *Library, title Title, member *Member) bool {
+	book, found := library.books[title]
+	if !found {
+		fmt.Println("Book not part of library")
+		return false
+	}
+	if book.lended == book.total {
+		fmt.Println("No more books available to lend")
+		return false
+	}
+
+	book.lended += 1
+	library.books[title] = book
+
+	member.books[title] = LendAudit{checkout: time.Now()}
+	return true
+}
+
+func returnBook(library *Library, title Title, member *Member) bool {
+	book, found := library.books[title]
+	if !found {
+		fmt.Println("Book not part of library")
+		return false
+	}
+
+	audit, found := member.books[title]
+	if !found {
+		fmt.Println("Member did not check out this book")
+		return false
+	}
+
+	book.lended -= 1
+	library.books[title] = book
+
+	audit.checkIn = time.Now()
+	return true
+}
+
+func main() {
+
+	library := Library{
+		books:   make(map[Title]BookEntry),
+		members: make(map[Name]Member),
+	}
+
+	library.books["Webapps in Go"] = BookEntry{
+		total:  4,
+		lended: 0,
+	}
+	library.books["The Little Go Book"] = BookEntry{
+		total:  3,
+		lended: 0,
+	}
+	library.books["Go in a Nutshell"] = BookEntry{
+		total:  2,
+		lended: 0,
+	}
+	library.books["Go bootcamp"] = BookEntry{
+		total:  1,
+		lended: 0,
+	}
+
+	library.members["Jayson"] = Member{name: "Jayson", books: make(map[Title]LendAudit)}
+	library.members["Billy"] = Member{name: "Billy", books: make(map[Title]LendAudit)}
+	library.members["Susanna"] = Member{name: "Susanna", books: make(map[Title]LendAudit)}
+
+	fmt.Println("\nInitial:")
+	printLibraryBooks(&library)
+	printMembersAudit(&library)
+
+	member := library.members["Jayson"]
+	checkedOut := checkoutBook(&library, "Go bootcamp", &member)
+	fmt.Println("\nCheck out a book:")
+	if checkedOut {
+		printLibraryBooks(&library)
+		printMembersAudit(&library)
+	}
+
+	returned := returnBook(&library, "Go bootcamp", &member)
+	fmt.Println("\nCheck in a book:")
+	if returned {
+		printLibraryBooks(&library)
+		printMembersAudit(&library)
+	}
+}

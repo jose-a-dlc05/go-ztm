@@ -45,11 +45,23 @@ func accessDenied() {
 	fmt.Println("Denied")
 }
 
-func main() {
-	// The day and role. Change these to check your work.
-	today, role := Tuesday, Guest
-
-	accessGranted()
+func weekday(day int) bool {
+	return day <= 4
 }
 
+func main() {
+	// The day and role. Change these to check your work.
+	today, role := Tuesday, Contractor
 
+	if (today == Monday || today == Wednesday || today == Friday) && role == Guest {
+		accessGranted()
+	} else if weekday(today) && role == Member {
+		accessGranted()
+	} else if !weekday(today) && role == Contractor {
+		accessGranted()
+	} else if role == Admin || role == Manager {
+		accessGranted()
+	} else {
+		accessDenied()
+	}
+}

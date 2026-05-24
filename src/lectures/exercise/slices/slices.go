@@ -14,8 +14,39 @@
 
 package main
 
+import "fmt"
+
 type Part string
 
-func main() {
+func printAssemblyLine(parts []Part) {
+	for i := 0; i < len(parts); i++ {
+		itemNum := i + 1
+		part := parts[i]
+		fmt.Println(itemNum, part)
+	}
+
 }
 
+func main() {
+	assemblyLine := []Part{"trunk door", "hood", "driver door"}
+
+	fmt.Println("New Parts Incoming...")
+	printAssemblyLine(assemblyLine)
+
+	assemblyLine = append(assemblyLine, "passenger door", "rear driver door")
+
+	fmt.Println()
+	fmt.Println("2 New Parts Incoming...")
+	printAssemblyLine(assemblyLine)
+
+	fmt.Println()
+	fmt.Println(assemblyLine[0], "assembled")
+	fmt.Println(assemblyLine[1], "assembled")
+	fmt.Println(assemblyLine[2], "assembled")
+	fmt.Println()
+
+	fmt.Println("2 Parts Remaining...")
+	assemblyLine = assemblyLine[3:]
+	printAssemblyLine(assemblyLine)
+
+}

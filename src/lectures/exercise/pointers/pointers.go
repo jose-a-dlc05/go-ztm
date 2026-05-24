@@ -16,7 +16,48 @@
 
 package main
 
-func main() {
+import "fmt"
 
+const (
+	Active   = true
+	Inactive = false
+)
+
+type SecurityTag bool
+type StoreItem struct {
+	item string
+	tag  SecurityTag
 }
 
+func activate(tag *SecurityTag) {
+	*tag = Active
+}
+
+func deactivate(tag *SecurityTag) {
+	*tag = Inactive
+}
+
+func checkout(storeItems []StoreItem) {
+	for i := 0; i < len(storeItems); i++ {
+		deactivate(&storeItems[i].tag)
+	}
+	fmt.Println("all tags deactivated")
+}
+
+func main() {
+	storeItems := []StoreItem{
+		{item: "Shirt", tag: Active},
+		{item: "Pants", tag: Active},
+		{item: "Belt", tag: Active},
+		{item: "Shoes", tag: Active},
+	}
+	fmt.Println("Items:\n", storeItems)
+
+	deactivate(&storeItems[1].tag)
+
+	fmt.Println("Items:\n", storeItems)
+
+	checkout(storeItems)
+
+	fmt.Println("Items:\n", storeItems)
+}
